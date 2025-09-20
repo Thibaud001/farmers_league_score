@@ -1,0 +1,23 @@
+stages:
+  - test
+  - build
+
+test:
+  stage: test
+  image: python:3.11-slim
+  before_script:
+    - pip install -r requirements.txt
+  script:
+    - pytest tests/
+
+build:
+  stage: build
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  script:
+    - docker build -t ligue1-predictor .
+    - docker save ligue1-predictor > ligue1-predictor.tar
+  artifacts:
+    paths:
+      - ligue1-predictor.tar
